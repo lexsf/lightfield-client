@@ -1,5 +1,5 @@
 name: Stage the Lightfield Rust client
-description: Install the library sources at a matching submodule pin for a Cargo build.
+description: Copy the library sources into a consumer's uninitialized Git submodule for a Cargo build.
 inputs:
   path:
     description: Client submodule path relative to the consumer's repository root
@@ -11,16 +11,18 @@ runs:
       working-directory: ${{ github.workspace }}
       env:
         CLIENT_PATH: ${{ inputs.path }}
-        CLIENT_REF: ${{ github.action_ref }}
       run: |
         set -euo pipefail
         if [[ ! "$CLIENT_PATH" =~ ^[a-zA-Z0-9_-]+(/[a-zA-Z0-9_-]+)*$ ]]; then
           echo "::error::Invalid client submodule path"
           exit 1
         fi
-        expected=$(git ls-tree HEAD -- "$CLIENT_PATH" | awk '$1 == "160000" { print $3 }')
-        if [[ -z "$expected" || "$expected" != "$CLIENT_REF" ]]; then
-          echo "::error::Pin this action to the same commit as the client submodule ($expected)"
+        if ! git ls-tree HEAD -- "$CLIENT_PATH" | grep -q '^160000 commit '; then
+          echo "::error::Expected a client submodule at $CLIENT_PATH"
+          exit 1
+        fi
+        if [[ -e "$CLIENT_PATH/Cargo.toml" || -e "$CLIENT_PATH/src" ]]; then
+          echo "::error::Client source is already present at $CLIENT_PATH"
           exit 1
         fi
         source_dir="$GITHUB_ACTION_PATH/../../.."
