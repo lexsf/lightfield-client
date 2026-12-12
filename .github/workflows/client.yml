@@ -1,0 +1,50 @@
+name: Independent Rust client
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  client:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      CARGO_TERM_COLOR: always
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+      - name: Install pinned Rust tools
+        run: rustup toolchain install 1.100.0 --profile minimal --component rustfmt --component clippy
+      - name: Check inventory and client
+        run: |
+          cargo fmt --all --check
+          node --test scripts/tests/check-test-inventory.test.mjs
+          node scripts/check-test-inventory.mjs --milestone M1
+          cargo clippy -p lightfield-client --all-targets --locked -- -D warnings
+          cargo test -p lightfield-client --locked
+      - name: Test the packaged crate in a fresh directory
+        shell: bash
+        run: |
+          cargo package -p lightfield-client --locked
+          client_extract_dir="$(mktemp -d "$RUNNER_TEMP/lightfield-client.XXXXXX")"
+          tar -xzf target/package/lightfield-client-0.1.0.crate -C "$client_extract_dir"
+          cd "$client_extract_dir/lightfield-client-0.1.0"
+          cargo +1.100.0 test --locked
+          cargo +1.100.0 run --example build_contact --locked
+          cargo +1.100.0 tree --edges normal --locked --prefix none > "$client_extract_dir/dependencies.txt"
+          while IFS= read -r dependency; do
+            case "$dependency" in
+              tauri*|loader-core\ *|lexiloader-desktop\ *|rusqlite\ *|libsqlite3-sys\ *|csv\ *|keyring\ *)
+                echo "Application dependency in independent client: $dependency"
+                exit 1
+                ;;
+            esac
+          done < "$client_extract_dir/dependencies.txt"

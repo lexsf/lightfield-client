@@ -1,0 +1,106 @@
+{
+  "version": 1,
+  "suites": [
+    {
+      "package": "lightfield-client",
+      "target": "http_contract",
+      "milestone": "M1",
+      "minimumTests": 24,
+      "requiredTests": [
+        "one_call_makes_one_wire_attempt",
+        "null_is_not_omission",
+        "custom_slug_is_encoded",
+        "definitions_reject_other_targets_and_keep_response_metadata"
+      ]
+    },
+    {
+      "package": "lightfield-client",
+      "target": "prepared_mutations",
+      "milestone": "M1",
+      "minimumTests": 6,
+      "requiredTests": [
+        "request_limit_defaults_to_32_mib_and_accepts_up_to_64_mib",
+        "prepared_bytes_match_the_approved_payload_and_each_explicit_submission",
+        "preparation_enforces_the_encoded_byte_limit_and_rejects_invalid_omitted_keys"
+      ]
+    },
+    {
+      "package": "lightfield-client",
+      "target": "errors",
+      "milestone": "M1",
+      "minimumTests": 12,
+      "requiredTests": []
+    },
+    {
+      "package": "lightfield-client",
+      "target": "package_contract",
+      "milestone": "M1",
+      "minimumTests": 4,
+      "requiredTests": []
+    },
+    {
+      "package": "lightfield-client",
+      "target": "config_automation_reads",
+      "milestone": "M1",
+      "minimumTests": 6,
+      "requiredTests": [
+        "lists_one_summary_page_with_requested_offset"
+      ]
+    },
+    {
+      "package": "lightfield-client",
+      "target": "config_automation_writes",
+      "milestone": "M1",
+      "minimumTests": 9,
+      "requiredTests": [
+        "creates_live_manual_automation_with_only_requested_permissions"
+      ]
+    },
+    {
+      "package": "lightfield-client",
+      "target": "config_definitions",
+      "milestone": "M1",
+      "minimumTests": 8,
+      "requiredTests": [
+        "partial_definition_conflict_preserves_applied_paths_without_replay"
+      ]
+    },
+    {
+      "package": "lightfield-client",
+      "target": "config_objects",
+      "milestone": "M1",
+      "minimumTests": 3,
+      "requiredTests": [
+        "custom_type_lifecycle_uses_settings_and_type_paths"
+      ]
+    },
+    {
+      "package": "lightfield-client",
+      "target": "config_pipelines",
+      "milestone": "M1",
+      "minimumTests": 8,
+      "requiredTests": [
+        "stage_removal_preview_sends_one_request_and_leaves_apply_to_the_caller",
+        "duplicate_pipeline_ids_make_stage_membership_ambiguous"
+      ]
+    },
+    {
+      "package": "lightfield-client",
+      "target": "config_transport",
+      "milestone": "M1",
+      "minimumTests": 6,
+      "requiredTests": [
+        "response_limit_applies_to_declared_and_streamed_bodies"
+      ]
+    },
+    {
+      "package": "lightfield-client",
+      "target": "config_workflow",
+      "milestone": "M1",
+      "minimumTests": 2,
+      "requiredTests": [
+        "provision_renewals_and_preview_without_applying"
+      ]
+    }
+  ]
+}

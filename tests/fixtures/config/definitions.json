@@ -1,0 +1,39 @@
+{
+  "objectType": "renewals",
+  "fieldDefinitions": {
+    "term": {
+      "id": "field_term",
+      "label": "Term",
+      "valueType": "TEXT",
+      "description": null,
+      "typeConfiguration": {},
+      "archived": false,
+      "archivedAt": null,
+      "required": false
+    }
+  },
+  "relationshipDefinitions": {
+    "champion": {
+      "id": "rel_champion",
+      "label": "Champion",
+      "groupKey": "team",
+      "cardinality": "HAS_ONE",
+      "objectType": "contact",
+      "inverse": {"label":"Championed renewals","cardinality":"HAS_MANY"},
+      "archived": false,
+      "archivedAt": null,
+      "description": null
+    }
+  },
+  "relationshipGroupDefinitions": {
+    "team": {
+      "id": "group_team",
+      "label": "Team",
+      "objectType": "contact",
+      "inverse": {"label":"Renewals"},
+      "archived": false,
+      "archivedAt": null
+    }
+  },
+  "validationRules": {}
+}

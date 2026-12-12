@@ -1,0 +1,11 @@
+{
+  "objectType": "contact",
+  "fieldDefinitions": {
+    "$name": {"label": "Name", "valueType": "TEXT", "readOnly": false, "typeConfiguration": {}},
+    "future_field": {"label": "Future field", "valueType": "FUTURE_TYPE", "readOnly": false, "typeConfiguration": {"vendorExtension": true}}
+  },
+  "relationshipDefinitions": {
+    "$account": {"label": "Account", "cardinality": "HAS_ONE", "objectType": "account"}
+  },
+  "futureMetadata": {"enabled": true}
+}

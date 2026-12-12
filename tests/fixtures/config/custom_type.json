@@ -1,0 +1,12 @@
+{
+  "id": "obj_renewals",
+  "slug": "renewals",
+  "labelSingular": "Renewal",
+  "labelPlural": "Renewals",
+  "description": null,
+  "icon": "Calendar",
+  "archived": false,
+  "archivedAt": null,
+  "createdAt": "2026-12-01T12:00:00Z",
+  "updatedAt": "2026-12-01T12:00:00Z"
+}

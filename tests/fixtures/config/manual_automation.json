@@ -1,0 +1,15 @@
+{
+  "id": "aut_renewals",
+  "objectType": "automation",
+  "name": "Renewals",
+  "status": "ACTIVE",
+  "model": "auto",
+  "description": null,
+  "lastFailureAt": null,
+  "lastRunAt": null,
+  "createdAt": "2026-12-07T12:00:00Z",
+  "updatedAt": "2026-12-07T12:00:00Z",
+  "runAs": {"type": "WORKSPACE"},
+  "steps": [{"id":"step_wait","name":"Wait","type":"SLEEP","unit":"SECOND","duration":1}],
+  "triggers": [{"type":"MANUAL"}]
+}

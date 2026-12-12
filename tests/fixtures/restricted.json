@@ -1,0 +1,4 @@
+{
+  "id": "con_restricted",
+  "restricted": {"name": "Restricted fixture", "reason": "permission_denied"}
+}

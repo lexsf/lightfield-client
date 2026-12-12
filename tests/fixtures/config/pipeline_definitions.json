@@ -1,0 +1,21 @@
+{
+  "objectType": "renewals",
+  "fieldDefinitions": {
+    "$pipeline": {
+      "label": "Pipeline", "valueType": "SINGLE_SELECT",
+      "typeConfiguration": {"options": [
+        {"id": "pd_renewals", "label": "Renewals", "slug": "renewal-flow", "forecastEnabled": true},
+        {"id": "pd_sales", "label": "Sales", "slug": "$default-pipeline", "forecastEnabled": false}
+      ]}
+    },
+    "$stage": {
+      "label": "Stage", "valueType": "SINGLE_SELECT",
+      "typeConfiguration": {"parentFieldKey": "$pipeline", "options": [
+        {"id": "opt_pending", "label": "Pending", "parentId": "pd_renewals", "category": "ACTIVE", "color": "BLUE", "icon": "BACKLOG", "forecastPercentage": 12.5},
+        {"id": "opt_new", "label": "New", "parentId": "pd_sales", "category": "FUTURE_CATEGORY"},
+        {"id": "opt_signed", "label": "Signed", "parentId": "pd_renewals", "category": "COMPLETED", "color": "GREEN", "icon": "CLOSED_WON", "forecastPercentage": 100}
+      ]}
+    }
+  },
+  "relationshipDefinitions": {}
+}

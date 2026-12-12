@@ -1,0 +1,11 @@
+{
+  "id": "pd_renewals",
+  "name": "Renewals",
+  "slug": "renewal-flow",
+  "description": null,
+  "forecastEnabled": true,
+  "stages": [
+    {"id": "opt_pending", "label": "Pending", "category": "ACTIVE", "color": "BLUE", "icon": "BACKLOG", "forecastPercentage": 12.5},
+    {"id": "opt_signed", "label": "Signed", "category": "COMPLETED", "color": "GREEN", "icon": "CLOSED_WON", "forecastPercentage": 100}
+  ]
+}

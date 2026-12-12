@@ -1,0 +1,13 @@
+{
+    "id": "aut_renewals", "objectType": "automation", "name": "Renewals",
+    "createdAt": "2026-12-07T12:00:00Z", "updatedAt": "2026-12-07T12:00:00Z",
+    "description": null, "lastFailureAt": null, "lastRunAt": null,
+    "model": "auto", "status": "ACTIVE", "runAs": {"type": "FROM_INPUT"},
+    "steps": [
+        {"type": "SLEEP", "id": "step_1", "name": "Wait", "duration": 1, "unit": "SECOND"},
+        {"type": "AGENT", "id": "step_2", "name": "Read", "prompt": "Read renewals",
+            "permissions": [{"type":"NETWORK","domain":"example.test","headers":{"Authorization":"private-header"}},{"type":"FUTURE_PERMISSION","internal":"private-permission"}]},
+        {"type": "FUTURE_STEP", "internal":"private-extension"}
+    ],
+    "triggers": [{"type": "WEBHOOK", "url": "https://example.test/private-hook"}, {"type":"FUTURE_TRIGGER","internal":"private-trigger"}]
+}
