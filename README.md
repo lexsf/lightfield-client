@@ -246,6 +246,11 @@ Service permissions, workspace-specific definitions, and live mutation/replay
 behavior require separately authorized tests in an appropriate workspace. This
 crate's tests do not claim that live certification has occurred.
 
-Cargo publication is disabled with `publish = false`. Before a public release,
-choose a license, confirm the package name and define the compatibility policy
-and release process.
+Cargo publication is disabled with `publish = false`.
+
+## License
+
+Copyright (c) 2026 Gunmetal Software LLC
+
+You may use this client under either the [MIT License](LICENSE-MIT) or the
+[Apache License, Version 2.0](LICENSE-APACHE), at your option.

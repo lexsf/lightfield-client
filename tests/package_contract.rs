@@ -64,6 +64,21 @@ fn manifest_is_standalone_and_publication_is_disabled() {
 }
 
 #[test]
+fn package_includes_both_license_choices() {
+    let manifest = manifest();
+    assert_eq!(
+        manifest["package"]["license"].as_str(),
+        Some("MIT OR Apache-2.0")
+    );
+    let mit = include_str!("../LICENSE-MIT");
+    assert!(mit.contains("Copyright (c) 2026 Gunmetal Software LLC"));
+    assert!(mit.contains("Permission is hereby granted"));
+    let apache = include_str!("../LICENSE-APACHE");
+    assert!(apache.contains("Version 2.0, January 2004"));
+    assert!(apache.contains("END OF TERMS AND CONDITIONS"));
+}
+
+#[test]
 fn all_dependency_versions_resolve_without_workspace_or_sibling_paths() {
     let manifest = manifest();
     let mut tables = Vec::new();

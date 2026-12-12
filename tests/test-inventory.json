@@ -35,8 +35,11 @@
       "package": "lightfield-client",
       "target": "package_contract",
       "milestone": "M1",
-      "minimumTests": 4,
-      "requiredTests": []
+      "minimumTests": 6,
+      "requiredTests": [
+        "manifest_is_standalone_and_publication_is_disabled",
+        "package_includes_both_license_choices"
+      ]
     },
     {
       "package": "lightfield-client",
