@@ -14,12 +14,12 @@ include = ["Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/**",
 reqwest = { version = "0.13.5", default-features = false, features = ["rustls"] }
 secrecy = "0.10"
 serde = { version = "1", features = ["derive"] }
-serde_json = { version = "1", features = ["arbitrary_precision"] }
+serde_json = { version = "1.0.157", features = ["arbitrary_precision"] }
 serde_with_macros = "3.24"
 thiserror = "2"
 tokio = { version = "1", features = ["time", "macros"] }
 tokio-util = "0.7"
-url = "2"
+url = "2.5.9"
 
 [dev-dependencies]
 tokio = { version = "1", features = ["macros", "rt-multi-thread", "time", "sync"] }
