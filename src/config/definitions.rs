@@ -37,6 +37,7 @@ config_write_models!(
         pub type_configuration: Option<FieldTypeConfigurationPatch>,
     },
 
+    /// Type-specific settings for a field definition update.
     #[derive(Default)]
     pub struct FieldTypeConfigurationPatch {
         pub currency: Option<String>,
@@ -48,6 +49,7 @@ config_write_models!(
         pub parent_field_key: Option<String>,
     },
 
+    /// A choice to include when writing a selection field.
     pub struct SelectOptionWrite {
         pub id: String,
         pub label: String,
@@ -55,6 +57,7 @@ config_write_models!(
         pub description: Patch<String>,
     },
 
+    /// Changes to a relationship and its inverse.
     #[derive(Default)]
     pub struct RelationshipDefinitionPatch {
         pub label: Option<String>,
@@ -67,12 +70,14 @@ config_write_models!(
         pub group_key: Patch<String>,
     },
 
+    /// Changes visible at the other end of a relationship.
     #[derive(Default)]
     pub struct InverseRelationshipPatch {
         pub cardinality: Option<Cardinality>,
         pub label: Option<String>,
     },
 
+    /// Changes to a group of related object links.
     #[derive(Default)]
     pub struct RelationshipGroupPatch {
         pub label: Option<String>,
@@ -81,17 +86,20 @@ config_write_models!(
         pub inverse: Option<InverseGroupPatch>,
     },
 
+    /// Settings for the inverse side of a relationship group.
     #[derive(Default)]
     pub struct InverseGroupPatch {
         pub label: Option<String>,
     },
 
+    /// Conditional requirements to apply when writing records.
     pub struct ValidationRuleWrite {
         pub name: String,
         pub when: String,
         pub require: Vec<RuleRequirementWrite>,
     },
 
+    /// One expression that must hold when the validation rule applies.
     pub struct RuleRequirementWrite {
         pub expression: String,
         pub id: Option<String>,
@@ -101,6 +109,7 @@ config_write_models!(
 // The same wire vocabulary describes field definitions and writable value types.
 macro_rules! definition_value_types {
     ($($variant:ident => $wire:literal),+ $(,)?) => {
+        /// Known field types accepted when authoring definitions.
         #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
         pub enum DefinitionValueType {
             $(#[serde(rename = $wire)] $variant),+
@@ -133,6 +142,7 @@ definition_value_types! {
     Html => "HTML",
 }
 
+/// Whether AI can populate a field or suggest its value.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 pub enum AiFillable {
@@ -141,6 +151,7 @@ pub enum AiFillable {
     Suggest,
 }
 
+/// Social network associated with a handle field.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 pub enum HandleService {
@@ -150,6 +161,7 @@ pub enum HandleService {
     Instagram,
 }
 
+/// Display color for a selectable option.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 pub enum OptionColor {
@@ -165,6 +177,7 @@ pub enum OptionColor {
     Gray,
 }
 
+/// Number of links allowed at a relationship endpoint.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 pub enum Cardinality {
@@ -235,6 +248,7 @@ open_response_objects!(
         #[serde(default, deserialize_with = "deserialize_present_nullable")]
         pub forecast_percentage: Option<Option<Number>>,
     },
+    /// Schema for one link, including its target and cardinality.
     pub struct ConfigRelationshipDefinition {
         pub label: String,
         pub cardinality: String,
@@ -248,6 +262,7 @@ open_response_objects!(
         pub inverse: Option<RelationshipEnd>,
         pub directions: Option<RelationshipDirections>,
     },
+    /// Group of relationships returned together by the configuration API.
     pub struct ConfigRelationshipGroup {
         pub id: String,
         pub archived: bool,
@@ -264,6 +279,7 @@ fn deserialize_present_nullable<'de, T: Deserialize<'de>, D: Deserializer<'de>>(
     Option::<T>::deserialize(deserializer).map(Some)
 }
 
+/// One endpoint of a directional relationship.
 #[derive(Debug, Clone, Deserialize)]
 pub struct RelationshipEnd {
     pub cardinality: String,
@@ -278,11 +294,13 @@ pub struct RelationshipDirections {
     pub as_destination: Option<RelationshipEnd>,
 }
 
+/// Corresponding relationship group on the linked object.
 #[derive(Debug, Clone, Deserialize)]
 pub struct InverseGroup {
     pub label: String,
 }
 
+/// Conditional validation returned in a workspace schema.
 #[derive(Debug, Clone, Deserialize)]
 pub struct ValidationRule {
     pub name: String,
@@ -290,6 +308,7 @@ pub struct ValidationRule {
     pub require: Vec<RuleRequirement>,
 }
 
+/// A single expression in a returned validation rule.
 #[derive(Debug, Clone, Deserialize)]
 pub struct RuleRequirement {
     pub id: String,

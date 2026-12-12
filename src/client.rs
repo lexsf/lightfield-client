@@ -35,10 +35,15 @@ pub(crate) enum RequestContext {
 /// Production proxy and certificate behavior follow reqwest/platform defaults.
 #[derive(Clone)]
 pub struct ClientConfig {
+    /// HTTPS origin to which the bearer credential is sent. Use only a trusted endpoint.
     pub base_url: String,
+    /// Value of the Lightfield-Version header. Defaults to [`API_VERSION`].
     pub api_version: String,
+    /// User-Agent header identifying this client. Keep secrets out of this value.
     pub user_agent: String,
+    /// Connection deadline, five seconds by default. Cannot exceed the request timeout.
     pub connect_timeout: Duration,
+    /// Overall deadline, including the response body. Defaults to 30 seconds.
     pub request_timeout: Duration,
     /// Maximum bytes read from one response body. Defaults to 8 MiB.
     pub max_response_bytes: usize,
@@ -139,7 +144,9 @@ impl ClientConfig {
 /// Parsed data plus rate-limit/request metadata, on reads as well as writes.
 #[derive(Debug, Clone)]
 pub struct ApiResponse<T> {
+    /// Decoded payload. For list operations this is one page.
     pub data: T,
+    /// HTTP status, timing and selected headers for this attempt.
     pub metadata: ResponseMetadata,
 }
 impl<T> ApiResponse<T> {
@@ -196,6 +203,7 @@ impl<T> Deref for ApiResponse<T> {
         &self.data
     }
 }
+/// Record returned by a successful write, together with HTTP metadata.
 pub type MutationResponse = ApiResponse<Record>;
 type ClientResult<T> = Result<ApiResponse<T>, ClientError>;
 
@@ -234,6 +242,7 @@ impl LightfieldClient {
         ConfigClient::new(self)
     }
 
+    /// Build the HTTP client with a caller-supplied key. Construction makes no requests.
     pub fn new(config: ClientConfig, api_key: SecretString) -> Result<Self, ClientError> {
         let origin = config.validated_url()?;
         let secret = api_key.expose_secret();
@@ -280,37 +289,44 @@ impl LightfieldClient {
         })
     }
 
+    /// Check the credential. Inspect `active` even when the request succeeds.
     pub async fn validate_auth(&self) -> ClientResult<AuthValidation> {
         self.get(path(["v1", "auth", "validate"]), vec![]).await
     }
 
+    /// Discover custom objects. Use each returned `object_type` as the custom target slug.
     pub async fn list_custom_types(&self) -> ClientResult<CustomTypes> {
         self.get(path(["v1", "objects"]), vec![]).await
     }
 
+    /// Read field and relationship definitions for interpreting records on this target.
     pub async fn definitions(&self, target: &Target) -> ClientResult<Definitions> {
         self.get::<Definitions>(target.definitions_segments().map_err(invalid)?, vec![])
             .await?
             .check_schema_target(target, |schema| &schema.object_type)
     }
 
+    /// Fetch one record page. Pass its total count to [`ListQuery::advance`] even on empty pages.
     pub async fn list(&self, target: &Target, query: &ListQuery) -> ClientResult<RecordPage> {
         let pairs = query.pairs_for(target).map_err(invalid)?;
         self.get(target.list_segments().map_err(invalid)?, pairs)
             .await
     }
 
+    /// Fetch one record by ID. Match [`Record::Restricted`] before interpreting missing fields.
     pub async fn retrieve(&self, target: &Target, id: &str) -> ClientResult<Record> {
         self.get::<Record>(target.record_segments(id).map_err(invalid)?, vec![])
             .await?
             .check_id(Some(id))
     }
 
+    /// Fetch one page of workspace members. Continue with [`MemberQuery::advance`].
     pub async fn list_members(&self, query: &MemberQuery) -> ClientResult<MemberPage> {
         self.get(path(["v1", "members"]), query.pairs().map_err(invalid)?)
             .await
     }
 
+    /// Look up a workspace member by ID before using it for an assignment.
     pub async fn retrieve_member(&self, id: &str) -> ClientResult<Member> {
         self.get::<Member>(path(["v1", "members", id]), vec![])
             .await?

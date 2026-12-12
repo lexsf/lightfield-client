@@ -12,32 +12,91 @@ The client has no dependency on the importer, Tauri, a database, a credential
 store, or a frontend. The caller supplies a credential and decides when to make
 each request. Construction does not load environment files or contact the API.
 
-## Reading from the API
+## Getting started
 
-```no_run
-use lightfield_client::{ClientConfig, LightfieldClient, SecretString, Target};
+Use Rust 1.100 or later. The crate is unpublished. With access to this
+repository, clone it beside your application and add these dependencies to
+your application's `Cargo.toml`. The path assumes the two projects are siblings. The JSON dependency is used
+by the write examples.
 
-# async fn example() -> Result<(), Box<dyn std::error::Error>> {
-let key = SecretString::from("caller-supplied-api-key".to_owned());
-let client = LightfieldClient::new(ClientConfig::default(), key)?;
-let auth = client.validate_auth().await?;
-println!("Token active: {}", auth.data.active);
-
-let contact = client.retrieve(&Target::Contact, "con_example").await?;
-// Inspect the Record variant before reading fields: a restricted record is not
-// an empty readable record. The response also retains safe HTTP metadata.
-let _record = contact.data;
-let _metadata = contact.metadata;
-# Ok(())
-# }
+```sh
+git clone https://github.com/GunmetalSoftware/lightfield-client.git
+cd lightfield-client
+cargo run --locked --example pagination
 ```
 
-Use `ListQuery` and `MemberQuery` to request explicit pages. Filters have validated
-keys and typed operators; the transport URL-encodes their values. Read responses
-retain `totalCount`. A short or empty page must not be treated as proof that no
-later candidate exists. The caller owns pagination and matching policy. A
-restricted record is represented separately from a readable record and must not
-be treated as evidence that omitted fields are empty.
+```toml
+[dependencies]
+lightfield-client = { path = "../lightfield-client" }
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
+serde_json = "1"
+```
+
+### First read from a workspace
+
+This `src/main.rs` **contacts Lightfield**. Supply `LIGHTFIELD_API_KEY` through
+your application's environment using a key with account read access. Keep it
+out of source control. The program validates the key and reads one page of
+accounts. On success it prints counts only. For a local simulation, run the examples below.
+
+```no_run
+use lightfield_client::{ClientConfig, LightfieldClient, ListQuery, SecretString, Target};
+
+#[tokio::main]
+async fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let key = SecretString::from(std::env::var("LIGHTFIELD_API_KEY")?);
+    let client = LightfieldClient::new(ClientConfig::default(), key)?;
+    let auth = client.validate_auth().await?.data;
+    if !auth.active || auth.token_type != "api_key" {
+        return Err("Expected an active API key".into());
+    }
+    let page = client.list(&Target::Account, &ListQuery::default()).await?.data;
+    println!("{} returned out of {} positions", page.data.len(), page.total_count);
+    Ok(())
+}
+```
+
+### Local examples
+
+From the client checkout, run `cargo run --locked --example NAME` with a name
+from this table. All examples use synthetic data. The HTTP examples bind to
+loopback. None read your key or send data to a workspace.
+
+| Name | What to look for |
+| --- | --- |
+| `authenticate` | Check token status and family before using a connection |
+| `list_accounts` | Read a page and distinguish returned rows from the total |
+| `retrieve_contact` | Handle readable and restricted contacts separately |
+| `pagination` | Find a visible contact after an empty page |
+| `custom_objects` | Discover slugs and list records for each custom type |
+| `build_contact` | Construct a create payload with an exact decimal |
+| `update_contact` | Inspect an update that sets, clears and omits different fields |
+| `configure_pipeline` | Preview a rename and verify the dry-run flag |
+| `error_handling` | Inspect a simulated HTTP 429 without replaying the request |
+
+## Reading from the API
+
+Use `client.definitions(&target)` to interpret record values. Use
+`client.config().definitions(...)` for the richer administration schema.
+`retrieve` returns a single record. `list` returns a page. In each case
+`response.data` contains the result and `response.metadata` contains the status,
+request ID and available rate-limit headers.
+
+Both `ListQuery` and `MemberQuery` default to 25 entries at offset zero.
+Call `query.advance(page.total_count)` to obtain the next query. It preserves
+the requested page size and record filters. Stop on `None`. A short or empty
+page can precede visible results. A `Record::Restricted` gives no evidence
+that hidden fields are empty. Record filters accept unescaped values and
+validate the key syntax. Check field compatibility against the schema.
+
+### Compatibility
+
+This client targets the `2026-03-01` protocol. Changing
+`ClientConfig::api_version` changes the header only. It does not adapt the
+models to a different protocol. Record and definition models with an `extra`
+map preserve additional properties. Match `config::Published::Unknown` for unfamiliar
+automation tags. A malformed known shape can still fail decoding. Keep reads
+and write payloads separate so new response fields are never echoed into edits.
 
 ## Configuring a workspace
 
@@ -122,32 +181,31 @@ zero, empty text, and arrays. Do not use an omitted field to request a clear.
 use lightfield_client::{CreateRelationship, CreateRequest, FieldWrite, MutationRequest, Target};
 use serde_json::{Value, json};
 
-# fn example() -> Result<(), Box<dyn std::error::Error>> {
-let mut body = CreateRequest::default();
-body.fields.insert("$name".into(), FieldWrite::Value(json!({
-    "firstName": "Jo", "lastName": "Reed"
-})));
-body.fields.insert("$email".into(), FieldWrite::Value(json!(["jo@example.test"])));
-body.fields.insert("unmapped".into(), FieldWrite::Omit);
-body.relationships.insert("$account".into(), CreateRelationship::One("acc_example".into()));
-body.skip_enrichment = Some(true);
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let mut body = CreateRequest::default();
+    body.fields.insert("$name".into(), FieldWrite::Value(json!({
+        "firstName": "Jo", "lastName": "Reed"
+    })));
+    body.fields.insert("$email".into(), FieldWrite::Value(json!(["jo@example.test"])));
+    body.fields.insert("unmapped".into(), FieldWrite::Omit);
+    body.relationships.insert("$account".into(), CreateRelationship::One("acc_example".into()));
+    body.skip_enrichment = Some(true);
 
-let request = MutationRequest::Create {
-    target: Target::Contact,
-    body,
-    // The caller chooses and persists a key before sending a protected intent.
-    idempotency_key: Some("550e8400-e29b-41d4-a716-446655440000".into()),
-};
-request.validate()?;
-let json_body = request.body()?.expect("create has a body");
-assert!(json_body["fields"].get("unmapped").is_none());
+    let request = MutationRequest::Create {
+        target: Target::Contact,
+        body,
+        // The caller chooses and persists a key before sending a protected intent.
+        idempotency_key: Some("550e8400-e29b-41d4-a716-446655440000".into()),
+    };
+    request.validate()?;
+    let json_body = request.body()?.expect("create has a body");
+    assert!(json_body["fields"].get("unmapped").is_none());
 
-// Parse an exact decimal JSON number without passing through f64.
-let number: Value = serde_json::from_str("9007199254740990.25")?;
-assert_eq!(number.to_string(), "9007199254740990.25");
-# Ok(())
-# }
-# example().unwrap();
+    // Parse an exact decimal JSON number without passing through f64.
+    let number: Value = serde_json::from_str("9007199254740990.25")?;
+    assert_eq!(number.to_string(), "9007199254740990.25");
+    Ok(())
+}
 ```
 
 `CreateRelationship` supplies a single ID or an ID list. `UpdateRelationship`
@@ -167,6 +225,19 @@ Run `cargo run --example build_contact` from this crate to print an illustrative
 Contact payload. This example reads no credential and makes no request. Its
 custom field names are synthetic and must not be sent to a real workspace
 without matching definitions.
+
+## Handling failures
+
+| Signal | Caller action |
+| --- | --- |
+| `ClientError::Configuration` or `InvalidRequest` | Correct local inputs before sending again. |
+| HTTP 401 or 403 | Check the credential, scopes and workspace permissions. |
+| HTTP 429 | Check `retry_after` if `err.metadata()` returns `Some`. The header is raw text. Schedule a bounded retry only for a safe operation. |
+| Definition conflict | Inspect `ConfigError.applied` and read the schema again before resubmitting. |
+| Transport, cancellation, size or decoding failure after a write | Reconcile the remote state before deciding whether to replay. |
+
+Log the status and request ID when available. Avoid logging records, webhook
+URLs, permission headers or free-form service messages.
 
 ## Transport and failure contract
 
@@ -206,7 +277,7 @@ authoritative error or recovery record.
 A timeout, cancellation, connection drop, or malformed success can happen after
 a mutation has committed remotely. Dropping an async request future does not
 undo a write. `submit_cancellable` supports an explicit cancellation token, but
-it cannot promise rollback. The importer must journal the attempt, reconcile
+it cannot promise rollback. The caller must journal the attempt, reconcile
 uncertain outcomes, and own all additional attempts.
 
 ## Tests and independent packaging
@@ -219,6 +290,7 @@ Run these commands from the repository root.
 
 ```sh
 cargo test --locked
+cargo doc --no-deps --locked
 cargo run --example build_contact --locked
 cargo package --locked
 ```

@@ -26,6 +26,7 @@ jobs:
       - name: Check inventory and client
         run: |
           cargo fmt --all --check
+          RUSTDOCFLAGS="-D warnings" cargo doc --no-deps --locked
           node --test scripts/tests/check-test-inventory.test.mjs
           node scripts/check-test-inventory.mjs --milestone M1
           cargo clippy -p lightfield-client --all-targets --locked -- -D warnings
@@ -38,7 +39,9 @@ jobs:
           tar -xzf target/package/lightfield-client-0.1.0.crate -C "$client_extract_dir"
           cd "$client_extract_dir/lightfield-client-0.1.0"
           cargo +1.100.0 test --locked
-          cargo +1.100.0 run --example build_contact --locked
+          for source in examples/*.rs; do
+            cargo +1.100.0 run --locked --example "$(basename "$source" .rs)"
+          done
           cargo +1.100.0 tree --edges normal --locked --prefix none > "$client_extract_dir/dependencies.txt"
           while IFS= read -r dependency; do
             case "$dependency" in

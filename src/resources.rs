@@ -10,6 +10,7 @@ use serde_json::Value;
 
 use crate::client::path;
 
+/// A standard collection or a workspace-specific object identified by slug.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Target {
     Account,
@@ -57,6 +58,7 @@ impl Target {
         Ok(path(["v1", collection]))
     }
 
+    /// Build the creation path, including the values subresource for custom objects.
     pub fn create_segments(&self) -> Result<Vec<String>, String> {
         let mut segments = self.list_segments()?;
         if matches!(self, Self::Custom { .. }) {
@@ -65,6 +67,7 @@ impl Target {
         Ok(segments)
     }
 
+    /// Validate the ID and append it to the target’s record collection path.
     pub fn record_segments(&self, id: &str) -> Result<Vec<String>, String> {
         validate_segment(id)?;
         let mut segments = self.create_segments()?;
@@ -72,6 +75,7 @@ impl Target {
         Ok(segments)
     }
 
+    /// Build the schema path for this target, validating any custom slug.
     pub fn definitions_segments(&self) -> Result<Vec<String>, String> {
         let mut segments = self.list_segments()?;
         segments.push("definitions".to_owned());
@@ -108,8 +112,11 @@ pub(crate) fn validate_wire_key(key: &str) -> Result<(), String> {
 /// leaves a key out when serializing the enclosing request.
 #[derive(Debug, Clone, PartialEq)]
 pub enum FieldWrite {
+    /// Leave the key out of the payload, preserving an existing value on update.
     Omit,
+    /// Send an explicit JSON null. The workspace must permit clearing this field.
     Clear,
+    /// Supply a field value directly, including false, zero or an empty array.
     Value(Value),
 }
 
@@ -126,7 +133,9 @@ impl<'de> Deserialize<'de> for FieldWrite {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(untagged)]
 pub enum CreateRelationship {
+    /// Link a single target by record ID.
     One(String),
+    /// Link multiple targets by record ID.
     Many(Vec<String>),
 }
 
@@ -134,11 +143,15 @@ pub enum CreateRelationship {
 #[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum UpdateRelationship {
+    /// Add the listed IDs to a multi-valued relationship.
     Add(Vec<String>),
+    /// Remove only the listed IDs from a multi-valued relationship.
     Remove(Vec<String>),
+    /// Replace a single link or clear it with `None` if permitted.
     Replace(Option<String>),
 }
 
+/// Initial field values and relationship links for a new record.
 #[derive(Debug, Clone, PartialEq, Default, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct CreateRequest {
@@ -149,6 +162,7 @@ pub struct CreateRequest {
     pub skip_enrichment: Option<bool>,
 }
 
+/// Field changes and relationship operations for an existing record.
 #[derive(Debug, Clone, PartialEq, Default, Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct UpdateRequest {
@@ -291,6 +305,7 @@ impl CreateRequest {
         )
     }
 
+    /// Validate and encode the create payload, leaving omitted fields out of the JSON.
     pub fn to_value(&self) -> Result<Value, String> {
         serde_json::to_value(self.checked()?).map_err(|e| e.to_string())
     }
@@ -301,6 +316,7 @@ impl UpdateRequest {
         WriteBody::checked(&self.fields, &self.relationships, false, None)
     }
 
+    /// Validate and encode the update, preserving the difference between null and omission.
     pub fn to_value(&self) -> Result<Value, String> {
         serde_json::to_value(self.checked()?).map_err(|e| e.to_string())
     }
@@ -329,6 +345,7 @@ enum MutationBody<'a> {
     Update(WriteBody<'a, UpdateRelationship>),
 }
 
+/// One create, update, trash or restore intent, independent of the transport.
 #[derive(Debug, Clone, PartialEq)]
 pub enum MutationRequest {
     Create {
@@ -353,6 +370,7 @@ pub enum MutationRequest {
 }
 
 impl MutationRequest {
+    /// Return the collection affected by this mutation.
     pub fn target(&self) -> &Target {
         match self {
             Self::Create { target, .. }
@@ -362,6 +380,7 @@ impl MutationRequest {
         }
     }
 
+    /// Return the HTTP verb used for this operation.
     pub fn method(&self) -> &'static str {
         self.http_method().as_str()
     }
@@ -373,6 +392,7 @@ impl MutationRequest {
         }
     }
 
+    /// Validate and assemble path components before URL encoding.
     pub fn path_segments(&self) -> Result<Vec<String>, String> {
         let Some(id) = self.expected_id() else {
             return self.target().create_segments();
@@ -384,6 +404,7 @@ impl MutationRequest {
         Ok(path)
     }
 
+    /// Return the caller-supplied replay key, if present on a create or update.
     pub fn idempotency_key(&self) -> Option<&str> {
         match self {
             Self::Create {
@@ -396,6 +417,7 @@ impl MutationRequest {
         }
     }
 
+    /// Return the ID to check on the response. Creates have no prior record ID.
     pub fn expected_id(&self) -> Option<&str> {
         match self {
             Self::Create { .. } => None,
@@ -403,11 +425,13 @@ impl MutationRequest {
         }
     }
 
+    /// Check the path and body locally. Workspace field rules still require schema validation.
     pub fn validate(&self) -> Result<(), String> {
         self.path_segments()?;
         self.checked_body().map(|_| ())
     }
 
+    /// Validate and encode the payload, returning `None` for operations without a body.
     pub fn body(&self) -> Result<Option<Value>, String> {
         self.path_segments()?;
         self.checked_body()?

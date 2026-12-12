@@ -53,6 +53,7 @@ impl ConfigDefinitions {
     }
 }
 
+/// Business outcome represented by a pipeline stage.
 #[derive(Debug, Clone, Copy, Serialize)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 pub enum StageCategory {
@@ -60,6 +61,7 @@ pub enum StageCategory {
     Completed,
 }
 
+/// Visual marker for a pipeline stage.
 #[derive(Debug, Clone, Copy, Serialize)]
 #[serde(rename_all = "SCREAMING_SNAKE_CASE")]
 pub enum StageIcon {
@@ -73,6 +75,7 @@ pub enum StageIcon {
 }
 
 config_write_models!(
+    /// Stage definition for a new pipeline.
     pub struct NewStage {
         pub label: String,
         pub color: OptionColor,
@@ -85,6 +88,7 @@ config_write_models!(
         pub forecast_percentage: Patch<Number>,
     },
 
+    /// Initial pipeline settings and ordered stages.
     pub struct CreatePipeline {
         pub name: String,
         pub slug: Option<String>,
@@ -105,6 +109,7 @@ config_write_models!(
         pub forecast_percentage: Patch<Number>,
     },
 
+    /// Changes to pipeline settings. Supplying stages replaces the stage list.
     #[derive(Default)]
     pub struct PipelinePatch {
         pub name: Option<String>,
@@ -129,6 +134,7 @@ impl CreatePipeline {
 }
 
 impl StagePatch {
+    /// Keep this existing stage in the replacement list without changing its properties.
     pub fn retain(id: impl Into<String>) -> Self {
         Self {
             id: Some(id.into()),
@@ -150,6 +156,7 @@ pub struct Pipeline {
     pub stages: Vec<DefinitionOption>,
 }
 
+/// Choose between estimating impact and applying the change.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ApplyMode {
     Preview,
@@ -165,6 +172,7 @@ impl ApplyMode {
     }
 }
 
+/// Select preview or apply mode and whether to force the operation.
 #[derive(Debug, Clone, Copy)]
 pub struct UpdatePipelineOptions {
     pub mode: ApplyMode,
@@ -172,12 +180,14 @@ pub struct UpdatePipelineOptions {
     pub force: bool,
 }
 
+/// Estimated number of records affected by a proposed change.
 #[derive(Debug, Clone, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct PipelineImpact {
     pub affected_record_count: u64,
 }
 
+/// Impact estimate for a preview or the result of applying the change.
 #[derive(Debug, Clone)]
 pub enum PipelineUpdateResult {
     Preview(PipelineImpact),

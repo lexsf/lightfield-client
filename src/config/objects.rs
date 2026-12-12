@@ -78,6 +78,7 @@ pub enum CustomTypeIcon {
 }
 
 config_write_models!(
+    /// Payload for registering a new workspace object type.
     pub struct CreateCustomType {
         pub slug: String,
         pub label_singular: String,
@@ -86,6 +87,7 @@ config_write_models!(
         pub icon: Patch<CustomTypeIcon>,
     },
 
+    /// Changes to settings on an existing custom type.
     #[derive(Default)]
     pub struct CustomTypePatch {
         pub label_singular: Option<String>,
@@ -96,6 +98,7 @@ config_write_models!(
 );
 
 impl CreateCustomType {
+    /// Start a custom type definition with a stable slug and singular display label.
     pub fn new(slug: impl Into<String>, label_singular: impl Into<String>) -> Self {
         Self {
             slug: slug.into(),
@@ -107,6 +110,7 @@ impl CreateCustomType {
     }
 }
 
+/// Workspace settings returned for a custom object type.
 #[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct CustomTypeSettings {
@@ -145,6 +149,7 @@ impl ConfigClient<'_> {
             .for_slug(&input.slug)
     }
 
+    /// Read settings by slug. Set `archived` to include archived types.
     pub async fn custom_type_settings(
         &self,
         slug: &str,
@@ -159,6 +164,7 @@ impl ConfigClient<'_> {
         .for_slug(slug)
     }
 
+    /// Apply a settings patch to the custom type identified by its slug.
     pub async fn update_custom_type_settings(
         &self,
         slug: &str,

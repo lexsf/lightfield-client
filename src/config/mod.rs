@@ -151,6 +151,7 @@ pub enum Patch<T> {
 }
 
 impl<T> Patch<T> {
+    /// Return whether serialization will leave the containing property out of the patch.
     pub fn is_omit(&self) -> bool {
         matches!(self, Self::Omit)
     }
@@ -168,6 +169,7 @@ impl<T: Serialize> Serialize for Patch<T> {
     }
 }
 
+/// Service diagnostics for a specific part of a definition change.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct DefinitionIssue {
     pub code: String,
@@ -193,6 +195,7 @@ pub struct ConfigError {
 }
 
 impl ConfigError {
+    /// Return available HTTP metadata, including for configuration failures with a response.
     pub fn metadata(&self) -> Option<&ResponseMetadata> {
         self.source.metadata()
     }

@@ -14,6 +14,7 @@ use crate::{ApiResponse, ListPage, MemberQuery};
 /// A single page, with the same 1–25 limit and safe-integer offset as member reads.
 pub type AutomationListQuery = MemberQuery;
 
+/// List entry describing an automation without its complete published steps.
 #[derive(Clone, Debug, Deserialize, PartialEq)]
 #[serde(rename_all = "camelCase")]
 pub struct AutomationSummary {
@@ -31,6 +32,7 @@ pub struct AutomationSummary {
     pub trigger_types: Vec<String>,
 }
 
+/// Published automation detail, including steps and trigger configuration.
 #[derive(Clone, Debug, Deserialize, PartialEq)]
 #[serde(rename_all = "camelCase")]
 pub struct Automation {
@@ -93,6 +95,7 @@ impl<'de, T: Tagged + de::DeserializeOwned> Deserialize<'de> for Published<T> {
     rename_all = "SCREAMING_SNAKE_CASE",
     rename_all_fields = "camelCase"
 )]
+/// Execution identity reported by the service.
 pub enum PublishedRunAs {
     Workspace,
     Member { member_id: String },
@@ -103,6 +106,7 @@ impl Tagged for PublishedRunAs {
     const TAGS: &'static [&'static str] = &["WORKSPACE", "MEMBER", "FROM_INPUT"];
 }
 
+/// An operation in a published automation. Step data may contain secrets.
 #[derive(Clone, Deserialize, PartialEq)]
 #[serde(tag = "type", rename_all = "SCREAMING_SNAKE_CASE")]
 pub enum PublishedStep {
@@ -131,6 +135,7 @@ impl Tagged for PublishedStep {
     const TAGS: &'static [&'static str] = &["AGENT", "CODE", "SLEEP"];
 }
 
+/// Access granted to a published automation step.
 #[derive(Clone, Debug, Deserialize, PartialEq)]
 #[serde(tag = "type", rename_all = "SCREAMING_SNAKE_CASE")]
 pub enum PublishedPermission {
@@ -150,6 +155,7 @@ impl Tagged for PublishedPermission {
     rename_all = "SCREAMING_SNAKE_CASE",
     rename_all_fields = "camelCase"
 )]
+/// Event or schedule that can launch a published automation.
 pub enum PublishedTrigger {
     Manual,
     Webhook {
@@ -193,6 +199,7 @@ macro_rules! redacted_debug {
     )+}
 }
 
+/// Sensitive webhook endpoint. Expose only when making an authorized request.
 #[derive(Clone, Deserialize, PartialEq)]
 #[serde(transparent)]
 pub struct WebhookUrl(String);
@@ -203,16 +210,19 @@ impl WebhookUrl {
     }
 }
 
+/// Sensitive HTTP headers for a network permission. Serialization includes their values.
 #[derive(Clone, Default, Deserialize, Serialize, PartialEq)]
 #[serde(transparent)]
 pub struct PermissionHeaders(pub BTreeMap<String, String>);
 
+/// Sample webhook payload and its extracted fields. Treat both as sensitive.
 #[derive(Clone, Deserialize, Serialize, PartialEq)]
 pub struct WebhookExample {
     pub json: WebhookJson,
     pub parsed: Vec<WebhookExampleField>,
 }
 
+/// Object or array accepted as a webhook sample.
 #[derive(Clone, Deserialize, Serialize, PartialEq)]
 #[serde(untagged)]
 pub enum WebhookJson {
@@ -220,6 +230,7 @@ pub enum WebhookJson {
     Array(Vec<Value>),
 }
 
+/// A path and optional sample value extracted from a webhook payload.
 #[skip_serializing_none]
 #[derive(Clone, Deserialize, Serialize, PartialEq)]
 pub struct WebhookExampleField {
@@ -237,6 +248,7 @@ redacted_debug!(
     PublishedStep
 );
 
+/// Delay specified as a number or a runtime expression.
 #[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
 #[serde(untagged)]
 pub enum SleepDuration {
@@ -244,6 +256,7 @@ pub enum SleepDuration {
     Expression(String),
 }
 
+/// Grant access to a named tool.
 #[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
 pub struct ToolPermission {
     pub name: String,
@@ -251,6 +264,7 @@ pub struct ToolPermission {
     pub reason: Option<String>,
 }
 
+/// Allow selected tools from one MCP connector.
 #[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
 pub struct McpPermission {
     pub connector: String,
@@ -259,6 +273,7 @@ pub struct McpPermission {
     pub reason: Option<String>,
 }
 
+/// API scopes granted to an automation step.
 #[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
 pub struct ApiPermission {
     pub scopes: Vec<String>,
@@ -266,6 +281,7 @@ pub struct ApiPermission {
     pub reason: Option<String>,
 }
 
+/// Allow requests to a domain, optionally constrained by HTTP method.
 #[skip_serializing_none]
 #[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
 pub struct NetworkPermission<M> {
@@ -275,12 +291,14 @@ pub struct NetworkPermission<M> {
     pub reason: Option<String>,
 }
 
+/// Cron expression and the time zone used to interpret it.
 #[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
 pub struct AutomationSchedule {
     pub cron: String,
     pub timezone: String,
 }
 
+/// Relationship key and optional direction monitored by a trigger.
 #[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
 pub struct WatchedRelationship<D> {
     pub key: String,

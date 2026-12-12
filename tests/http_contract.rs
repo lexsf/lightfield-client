@@ -519,13 +519,18 @@ async fn pagination_retains_total_when_middle_page_is_empty() {
         Action::json(json!({"data":[record("last")], "totalCount":60})),
     ]);
     let client = server.client();
+    let mut query = ListQuery::default();
     for offset in [0, 25, 50] {
-        let page = client
-            .list(&Target::Contact, &ListQuery::new(25, offset).unwrap())
-            .await
-            .unwrap();
+        assert_eq!(query.offset(), offset);
+        let page = client.list(&Target::Contact, &query).await.unwrap();
         assert_eq!(page.data.total_count, 60);
         assert_eq!(page.data.data.is_empty(), offset == 25);
+        let next = query.advance(page.data.total_count);
+        if offset == 50 {
+            assert!(next.is_none());
+        } else {
+            query = next.unwrap();
+        }
     }
     assert_eq!(
         server
@@ -580,4 +585,26 @@ async fn one_call_makes_one_wire_attempt() {
     let wire = server.only_request();
     assert_eq!(wire.method, "POST");
     assert_eq!(wire.headers["idempotency-key"], "stable-key");
+}
+
+#[tokio::test]
+async fn member_pagination_advances_past_an_empty_page() {
+    let server = Server::new([
+        Action::json(json!({"data":[], "totalCount":3})),
+        Action::json(json!({"data":[record("mem_3")], "totalCount":3})),
+    ]);
+    let client = server.client();
+    let first = MemberQuery::new(2, 0).unwrap();
+    let page = client.list_members(&first).await.unwrap().data;
+    assert!(page.data.is_empty());
+    let next = first.advance(page.total_count).unwrap();
+    assert_eq!((next.limit(), next.offset()), (2, 2));
+    let last = client.list_members(&next).await.unwrap().data;
+    assert_eq!(last.data[0].id, "mem_3");
+    assert_eq!(server.requests()[1].path, "/v1/members?limit=2&offset=2");
+    assert!(next.advance(last.total_count).is_none());
+    assert!(first.advance(0).is_none());
+    assert!(first.advance(2).is_none());
+    let end = MemberQuery::new(1, 9_007_199_254_740_991).unwrap();
+    assert!(end.advance(u64::MAX).is_none());
 }

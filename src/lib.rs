@@ -24,5 +24,5 @@ pub const CLIENT_VERSION: &str = env!("CARGO_PKG_VERSION");
 /// Default production API origin.
 pub const DEFAULT_BASE_URL: &str = "https://api.lightfield.app";
 
-/// Protocol date sent with every request.
+/// Default protocol date. Override it with [`ClientConfig::api_version`].
 pub const API_VERSION: &str = "2026-03-01";

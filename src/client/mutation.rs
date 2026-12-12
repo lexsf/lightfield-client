@@ -78,6 +78,7 @@ impl LightfieldClient {
         })
     }
 
+    /// Prepare and send one mutation. Reconcile an uncertain outcome before attempting a replay.
     pub async fn submit(&self, request: &MutationRequest) -> Result<MutationResponse, ClientError> {
         self.prepare(request)?.submit().await
     }

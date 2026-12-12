@@ -4,6 +4,7 @@
 use super::*;
 use crate::config::Patch;
 
+/// Model selection for an authored automation.
 #[derive(Clone, Copy, Debug, Serialize, PartialEq, Eq)]
 #[serde(rename_all = "snake_case")]
 pub enum AutomationModel {
@@ -26,11 +27,13 @@ pub enum AutomationModel {
     rename_all = "SCREAMING_SNAKE_CASE",
     rename_all_fields = "camelCase"
 )]
+/// Identity under which the automation should execute.
 pub enum AutomationRunAs {
     Workspace,
     Member { member_id: String },
 }
 
+/// HTTP method permitted for an outbound automation request.
 #[derive(Clone, Copy, Debug, Serialize, PartialEq, Eq)]
 #[serde(rename_all = "UPPERCASE")]
 pub enum NetworkMethod {
@@ -59,6 +62,7 @@ pub enum CodePermission {
     Network(NetworkPermission<NetworkMethod>),
 }
 
+/// Unit in which a sleep step interprets its duration.
 #[derive(Clone, Copy, Debug, Serialize, PartialEq, Eq)]
 #[serde(rename_all = "UPPERCASE")]
 pub enum SleepUnit {
@@ -69,6 +73,7 @@ pub enum SleepUnit {
     Day,
 }
 
+/// An operation to publish as part of an automation.
 #[skip_serializing_none]
 #[derive(Clone, Serialize, PartialEq)]
 #[serde(tag = "type", rename_all = "UPPERCASE")]
@@ -91,6 +96,7 @@ pub enum AutomationStep {
     },
 }
 
+/// Which end of a relationship a trigger monitors.
 #[derive(Clone, Copy, Debug, Serialize, PartialEq, Eq)]
 #[serde(rename_all = "UPPERCASE")]
 pub enum WatchDirection {
@@ -105,6 +111,7 @@ pub enum WatchDirection {
     rename_all = "SCREAMING_SNAKE_CASE",
     rename_all_fields = "camelCase"
 )]
+/// Event or schedule that should start a run.
 pub enum AutomationTrigger {
     Manual,
     Webhook {
@@ -139,6 +146,7 @@ pub struct CreateAutomation {
 }
 
 impl CreateAutomation {
+    /// Build an automation payload. Publishing requires a separate create call.
     pub fn new(
         name: impl Into<String>,
         steps: Vec<AutomationStep>,
@@ -172,6 +180,7 @@ pub struct AutomationPatch {
 
 redacted_debug!(AutomationStep, CreateAutomation, AutomationPatch);
 
+/// Service acknowledgement of an automation deletion.
 #[derive(Clone, Debug, Deserialize, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
 pub struct AutomationDeletion {
@@ -182,6 +191,7 @@ pub struct AutomationDeletion {
 }
 
 impl ConfigClient<'_> {
+    /// Publish a new automation immediately with the supplied steps and triggers.
     pub async fn create_automation(
         &self,
         automation: &CreateAutomation,
@@ -197,6 +207,7 @@ impl ConfigClient<'_> {
         self.post(automation_path([]), automation).await
     }
 
+    /// Publish changes to an existing automation immediately.
     pub async fn update_automation(
         &self,
         id: &str,
@@ -215,10 +226,12 @@ impl ConfigClient<'_> {
             .for_automation(id)
     }
 
+    /// Request that the automation stop triggering new runs.
     pub async fn pause_automation(&self, id: &str) -> ConfigResult<Automation> {
         self.set_automation_state(id, "pause", "PAUSED").await
     }
 
+    /// Reactivate a paused automation, allowing its triggers to start new runs.
     pub async fn resume_automation(&self, id: &str) -> ConfigResult<Automation> {
         self.set_automation_state(id, "resume", "ACTIVE").await
     }

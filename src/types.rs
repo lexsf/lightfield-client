@@ -16,6 +16,7 @@ macro_rules! open_response_objects {
             pub struct $name $(<$item>)? {
                 $($fields)*
                 #[serde(flatten)]
+                /// Additional response properties, keyed by their original wire names.
                 pub extra: std::collections::BTreeMap<String, serde_json::Value>,
             }
         )+
@@ -51,6 +52,7 @@ open_response_objects!(
         #[serde(deserialize_with = "Value::deserialize")]
         pub value: Value,
     },
+    /// Linked record IDs and relationship metadata from a read.
     pub struct RelationshipValue {
         pub cardinality: String,
         pub object_type: String,
@@ -81,9 +83,11 @@ open_response_objects!(
     pub struct ListPage<T> {
         pub data: Vec<T>,
         #[serde(deserialize_with = "api_integer")]
+        /// Total positions across pages, which may exceed the number of visible results.
         pub total_count: u64,
         pub object: Option<String>,
     },
+    /// Field schema for interpreting values returned by record reads.
     pub struct FieldDefinition {
         pub label: String,
         pub value_type: String,
@@ -95,6 +99,7 @@ open_response_objects!(
         #[serde(default)]
         pub type_configuration: Value,
     },
+    /// Link metadata for interpreting the relationships on a record.
     pub struct RelationshipDefinition {
         pub label: String,
         pub cardinality: String,
@@ -106,25 +111,31 @@ open_response_objects!(
         pub system: Option<bool>,
         pub directions: Option<Value>,
     },
+    /// Field and relationship schemas keyed by their workspace keys.
     pub struct Definitions {
         pub object_type: String,
         pub field_definitions: BTreeMap<String, FieldDefinition>,
         pub relationship_definitions: BTreeMap<String, RelationshipDefinition>,
     },
+    /// Catalog entry with a display label and a slug for API requests.
     pub struct CustomType {
         pub label: String,
         #[serde(deserialize_with = "nonempty_string")]
         pub object_type: String,
     },
+    /// Custom object catalog returned by the discovery endpoint.
     pub struct CustomTypes {
         pub data: Vec<CustomType>,
     }
 );
 
+/// A readable record or the limited information returned under visibility restrictions.
 #[derive(Debug, Clone, PartialEq, Serialize)]
 #[serde(untagged)]
 pub enum Record {
+    /// The caller may inspect fields and relationships.
     Readable(ReadableRecord),
+    /// The service returned limited visibility information. Never infer empty values.
     Restricted {
         id: String,
         restricted: Restriction,
@@ -134,6 +145,7 @@ pub enum Record {
 }
 
 impl Record {
+    /// Return the record identifier regardless of visibility.
     pub fn id(&self) -> &str {
         match self {
             Self::Readable(record) => &record.id,
@@ -141,6 +153,7 @@ impl Record {
         }
     }
 
+    /// Return whether the service withheld the readable field and relationship maps.
     pub fn is_restricted(&self) -> bool {
         matches!(self, Self::Restricted { .. })
     }
@@ -180,7 +193,9 @@ impl<'de> Deserialize<'de> for Record {
 /// Members are readable assignment targets and have no client mutation methods.
 pub type Member = ReadableRecord;
 
+/// One page containing readable and potentially restricted records.
 pub type RecordPage = ListPage<Record>;
+/// One page of workspace members.
 pub type MemberPage = ListPage<Member>;
 
 impl FieldDefinition {
