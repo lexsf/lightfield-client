@@ -20,7 +20,7 @@ your application's `Cargo.toml`. The path assumes the two projects are siblings.
 by the write examples.
 
 ```sh
-git clone https://github.com/GunmetalSoftware/lightfield-client.git
+git clone https://github.com/lexsf/lightfield-client.git
 cd lightfield-client
 cargo run --locked --example pagination
 ```
@@ -322,7 +322,7 @@ Cargo publication is disabled with `publish = false`.
 
 ## License
 
-Copyright (c) 2026 Gunmetal Software LLC
+Copyright (c) 2026 Lexi Viripaeff
 
 You may use this client under either the [MIT License](LICENSE-MIT) or the
 [Apache License, Version 2.0](LICENSE-APACHE), at your option.
