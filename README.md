@@ -338,5 +338,5 @@ for changes that affect callers.
 
 Copyright (c) 2026 Lexi Viripaeff
 
-You may use this client under either the [MIT License](LICENSE-MIT) or the
-[Apache License, Version 2.0](LICENSE-APACHE), at your option.
+You may use this client under either the [MIT License](https://github.com/lexsf/lightfield-client/blob/main/LICENSE-MIT) or the
+[Apache License, Version 2.0](https://github.com/lexsf/lightfield-client/blob/main/LICENSE-APACHE), at your option.

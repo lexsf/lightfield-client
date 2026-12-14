@@ -70,6 +70,14 @@ fn package_includes_both_license_choices() {
         manifest["package"]["license"].as_str(),
         Some("MIT OR Apache-2.0")
     );
+    // The README also renders as rustdoc, where relative license links break.
+    let repository = manifest["package"]["repository"].as_str().unwrap();
+    let readme = include_str!("../README.md");
+    for file in ["LICENSE-MIT", "LICENSE-APACHE"] {
+        let link = format!("]({repository}/blob/main/{file})");
+        assert!(readme.contains(&link), "Missing rustdoc link to {file}");
+    }
+
     let mit = include_str!("../LICENSE-MIT");
     assert!(mit.contains("Copyright (c) 2026 Lexi Viripaeff"));
     assert!(mit.contains("Permission is hereby granted"));
