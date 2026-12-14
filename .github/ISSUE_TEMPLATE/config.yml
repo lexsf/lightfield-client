@@ -1,8 +1,5 @@
 blank_issues_enabled: true
 contact_links:
-  - name: Report a security concern
-    url: https://github.com/lexsf/lightfield-client/blob/main/SECURITY.md
-    about: Read the private reporting instructions before sharing details.
   - name: Report a conduct concern
     url: https://github.com/lexsf/lightfield-client/blob/main/CODE_OF_CONDUCT.md#reporting-a-concern
     about: Find out how to request a private conversation with the maintainer.
