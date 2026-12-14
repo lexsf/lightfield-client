@@ -44,7 +44,7 @@ fn has_json_fixture(directory: &Path) -> bool {
 }
 
 #[test]
-fn manifest_is_standalone_and_publication_is_disabled() {
+fn manifest_is_standalone_and_targets_crates_io() {
     let manifest = manifest();
     let package = manifest["package"]
         .as_table()
@@ -56,7 +56,11 @@ fn manifest_is_standalone_and_publication_is_disabled() {
         assert!(!value.is_empty(), "{key} must not be empty");
     }
     assert_eq!(package["name"].as_str(), Some("lightfield-client"));
-    assert_eq!(package["publish"].as_bool(), Some(false));
+    let registries = package["publish"]
+        .as_array()
+        .expect("explicit registry list");
+    assert_eq!(registries.len(), 1);
+    assert_eq!(registries[0].as_str(), Some("crates-io"));
     assert!(!package.contains_key("workspace"));
     assert!(crate_root()
         .join(package["readme"].as_str().unwrap())

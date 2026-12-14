@@ -66,7 +66,7 @@ cargo package --locked
 
 Run the packaging check after committing your changes locally. If you change
 a dependency, include the corresponding `Cargo.lock` update. Keep the client
-buildable on its own and preserve `publish = false`.
+buildable on its own. Only the maintainer publishes releases to crates.io.
 
 Explain what changed for callers, how you verified it and what you couldn't
 test. Update [the unreleased changes](CHANGELOG.md#unreleased) for user-visible

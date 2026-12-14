@@ -7,7 +7,9 @@ description = "Independent asynchronous Rust client for the Lightfield CRM API"
 readme = "README.md"
 repository = "https://github.com/lexsf/lightfield-client"
 license = "MIT OR Apache-2.0"
-publish = false
+keywords = ["lightfield", "crm", "api", "client", "async"]
+categories = ["api-bindings", "asynchronous"]
+publish = ["crates-io"]
 include = ["Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/**", "tests/**", "examples/**"]
 
 [dependencies]

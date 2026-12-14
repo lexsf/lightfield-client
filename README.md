@@ -14,10 +14,17 @@ each request. Construction does not load environment files or contact the API.
 
 ## Getting started
 
-Use Rust 1.100 or later. The crate is unpublished. With access to this
-repository, clone it beside your application and add these dependencies to
-your application's `Cargo.toml`. The path assumes the two projects are siblings. The JSON dependency is used
-by the write examples.
+Use Rust 1.100 or later. For a crates.io installation, add the following to
+your application's `Cargo.toml`. The write examples also use `serde_json`.
+
+```toml
+[dependencies]
+lightfield-client = "0.1.0"
+tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
+serde_json = "1"
+```
+
+To try the client without credentials, run a local example from the repository.
 
 ```sh
 git clone https://github.com/lexsf/lightfield-client.git
@@ -25,12 +32,9 @@ cd lightfield-client
 cargo run --locked --example pagination
 ```
 
-```toml
-[dependencies]
-lightfield-client = { path = "../lightfield-client" }
-tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
-serde_json = "1"
-```
+To use that checkout directly, replace the version dependency with
+`lightfield-client = { path = "../lightfield-client" }` if both projects
+are in the same parent directory.
 
 ### First read from a workspace
 
@@ -317,8 +321,6 @@ These offline tests verify the client against recorded protocol contracts.
 Service permissions, workspace-specific definitions, and live mutation/replay
 behavior require separately authorized tests in an appropriate workspace. This
 crate's tests do not claim that live certification has occurred.
-
-Cargo publication is disabled with `publish = false`.
 
 ## Community
 

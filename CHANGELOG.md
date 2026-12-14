@@ -4,6 +4,8 @@ This log tracks changes that matter to users of `lightfield-client`.
 
 ## Unreleased
 
+## 0.1.0
+
 ### Added
 
 - An asynchronous Rust client for the Lightfield `2026-03-01` API with
@@ -21,5 +23,5 @@ This log tracks changes that matter to users of `lightfield-client`.
 
 ### Compatibility
 
-The minimum supported Rust version is 1.100. The crate is unpublished.
-See the [setup instructions](README.md#getting-started) to use a local checkout.
+The minimum supported Rust version is 1.100. See the
+[setup instructions](README.md#getting-started) for registry and local builds.

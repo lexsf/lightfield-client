@@ -37,7 +37,7 @@
       "milestone": "M1",
       "minimumTests": 6,
       "requiredTests": [
-        "manifest_is_standalone_and_publication_is_disabled",
+        "manifest_is_standalone_and_targets_crates_io",
         "package_includes_both_license_choices"
       ]
     },
