@@ -1,0 +1,44 @@
+name: Bug report
+description: Report unexpected behavior in lightfield-client.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use invented records and IDs. Leave out tokens, headers, customer data and raw logs.
+        For suspected vulnerabilities, follow the [security policy](https://github.com/lexsf/lightfield-client/blob/main/SECURITY.md) instead.
+  - type: input
+    id: revision
+    attributes:
+      label: Client version or commit
+      description: For a Git checkout, run `git rev-parse --short HEAD` in the client directory.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Rust version and operating system
+      description: Include the output of `rustc --version` and your operating system.
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: How can we reproduce the problem?
+      description: Give minimal steps or a small Rust test with synthetic data. Mention any API version override.
+      placeholder: |
+        1. Request two contacts at offset zero.
+        2. Return an empty page with a total count of three.
+        3. Advance the query using the returned count.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened instead?
+      description: Include the error variant and HTTP status if relevant. Omit response bodies and service messages.
+    validations:
+      required: true

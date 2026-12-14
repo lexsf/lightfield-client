@@ -320,6 +320,20 @@ crate's tests do not claim that live certification has occurred.
 
 Cargo publication is disabled with `publish = false`.
 
+## Community
+
+[Lexi Viripaeff](https://github.com/lexsf) maintains this independent client.
+To report a bug or propose a feature, [open an issue](https://github.com/lexsf/lightfield-client/issues/new/choose)
+with a small example using invented data. For sensitive reports, follow the
+[security policy](https://github.com/lexsf/lightfield-client/blob/main/SECURITY.md)
+or the [code of conduct](https://github.com/lexsf/lightfield-client/blob/main/CODE_OF_CONDUCT.md)
+before sharing details.
+
+The [contributor guide](https://github.com/lexsf/lightfield-client/blob/main/CONTRIBUTING.md)
+explains how to run the tests and submit a patch. See the
+[changelog](https://github.com/lexsf/lightfield-client/blob/main/CHANGELOG.md)
+for changes that affect callers.
+
 ## License
 
 Copyright (c) 2026 Lexi Viripaeff
